@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Fast Track AI — Layout Prototype</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  background: #111;
+}
+
+/* ══════════════════════════════════
+   LEFT NAV BAR
+══════════════════════════════════ */
+.nav {
+  width: 56px;
+  background: #1a1a1a;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 0 12px;
+  gap: 2px;
+  flex-shrink: 0;
+  z-index: 20;
+}
+
+.nav-logo {
+  width: 30px; height: 30px;
+  background: linear-gradient(135deg, #f59e0b 0%, #ef4444 35%, #8b5cf6 65%, #3b82f6 100%);
+  border-radius: 7px;
+  margin-bottom: 14px;
+  flex-shrink: 0;
+}
+
+.nav-icon {
+  width: 40px; height: 40px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 8px;
+  cursor: pointer;
+  color: #666;
+  transition: all 0.15s;
+  position: relative;
+}
+.nav-icon:hover { background: #252525; color: #aaa; }
+.nav-icon.active { background: #252525; color: #fff; }
+.nav-icon.ai { color: #d4145a; }
+.nav-icon.ai:hover, .nav-icon.ai.active { background: #2a0010; color: #e91e8c; }
+
+.nav-spacer { flex: 1; }
+
+.nav-time {
+  font-size: 10px; color: #555; text-align: center; line-height: 1.3;
+  padding: 4px 0;
+}
+.nav-utc {
+  background: #e91e8c; color: #fff;
+  font-size: 8px; font-weight: 700;
+  padding: 1px 4px; border-radius: 2px;
+  display: inline-block; margin-top: 2px;
+}
+
+/* ══════════════════════════════════
+   CONVERSATIONS PANEL
+══════════════════════════════════ */
+.conversations {
+  width: 232px;
+  background: #fff;
+  border-right: 1px solid #ebebeb;
+  display: flex; flex-direction: column;
+  flex-shrink: 0;
+  overflow: hidden;
+  transition: width 0.32s cubic-bezier(0,.4,.2,1);
+}
+.conversations.collapsed { width: 0; pointer-events: none; transition: width 0.22s cubic-bezier(.4,0,.2,1); }
+.conversations.hover-open { position: absolute; left: 56px; top: 0; bottom: 0; z-index: 15; box-shadow: 2px 0 10px rgba(0,0,0,0.12); }
+
+.conv-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 11px 14px 10px;
+  border-bottom: 1px solid #f0f0f0;
+  flex-shrink: 0;
+}
+.conv-head-label {
+  font-size: 12px; font-weight: 600; color: #222;
+  display: flex; align-items: center; gap: 7px;
+}
+.conv-head-logo {
+  width: 18px; height: 18px;
+  background: linear-gradient(135deg, #f59e0b, #ef4444, #8b5cf6, #3b82f6);
+  border-radius: 4px; flex-shrink: 0;
+}
+.icon-btn {
+  width: 26px; height: 26px;
+  background: none; border: none;
+  cursor: pointer; color: #aaa; border-radius: 5px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.12s;
+}
+.icon-btn:hover { background: #f4f4f4; color: #444; }
+
+.conv-new {
+  margin: 10px 12px 6px;
+  padding: 7px 12px;
+  background: #fff; border: 1.5px solid #e91e8c;
+  color: #e91e8c; border-radius: 7px;
+  font-size: 12px; font-weight: 600;
+  cursor: pointer; display: flex; align-items: center; gap: 6px;
+  transition: background 0.12s;
+  white-space: nowrap;
+}
+.conv-new:hover { background: #fff5f9; }
+
+.conv-search {
+  margin: 0 12px 6px;
+  padding: 6px 10px;
+  background: #f7f7f7; border: 1px solid #ebebeb;
+  border-radius: 6px; font-size: 12px; color: #333;
+  outline: none; width: calc(100% - 24px);
+}
+.conv-search:focus { border-color: #e91e8c; background: #fff; }
+
+.conv-section {
+  font-size: 10px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.6px; color: #bbb;
+  padding: 8px 16px 3px;
+}
+
+.conv-item {
+  padding: 7px 14px; font-size: 12px; color: #555;
+  cursor: pointer; border-radius: 5px;
+  margin: 1px 8px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  display: flex; align-items: center; gap: 6px;
+  transition: background 0.1s;
+}
+.conv-item:hover { background: #f7f7f7; color: #222; }
+.conv-item.active { background: #fff0f7; color: #e91e8c; font-weight: 500; }
+.conv-pin { font-size: 10px; flex-shrink: 0; }
+
+/* ══════════════════════════════════
+   CHAT PANEL
+══════════════════════════════════ */
+.chat-panel {
+  width: 348px; flex-shrink: 0;
+  background: #f9f9f9;
+  border-right: 1px solid #ebebeb;
+  display: flex; flex-direction: column;
+  overflow: hidden;
+  transition: width 0.22s cubic-bezier(.4,0,.2,1);
+}
+.chat-panel.collapsed { width: 0; }
+
+.chat-head {
+  padding: 9px 12px;
+  background: #fff; border-bottom: 1px solid #f0f0f0;
+  display: flex; align-items: center; gap: 8px;
+  flex-shrink: 0;
+}
+.chat-head-logo {
+  width: 20px; height: 20px;
+  background: linear-gradient(135deg, #f59e0b, #ef4444, #8b5cf6, #3b82f6);
+  border-radius: 5px; flex-shrink: 0;
+}
+.chat-head-title { font-size: 13px; font-weight: 600; color: #222; flex: 1; }
+.chat-head-actions { display: flex; gap: 2px; }
+
+.chat-msgs {
+  flex: 1; overflow-y: auto;
+  padding: 16px 14px; display: flex; flex-direction: column; gap: 16px;
+}
+
+.msg-user {
+  background: #e91e8c; color: #fff;
+  padding: 9px 13px; border-radius: 11px 11px 2px 11px;
+  font-size: 12.5px; align-self: flex-end; max-width: 88%;
+  line-height: 1.4;
+}
+
+.msg-ai { font-size: 12.5px; color: #333; line-height: 1.5; }
+.msg-ai p { margin-bottom: 7px; }
+.msg-ai ul { padding-left: 16px; margin-bottom: 8px; }
+.msg-ai li { margin-bottom: 3px; color: #555; }
+.msg-ai strong { color: #222; }
+
+.artifact-card {
+  background: #fff; border: 1.5px solid #e8e8e8;
+  border-radius: 9px; padding: 10px 13px;
+  margin-top: 6px; cursor: pointer;
+  display: flex; align-items: center; gap: 10px;
+  transition: all 0.15s;
+}
+.artifact-card:hover { border-color: #e91e8c; background: #fff9fc; transform: translateY(-1px); box-shadow: 0 2px 8px rgba(233,30,140,0.1); }
+.artifact-card.open { border-color: #e91e8c; background: #fff0f7; }
+
+.artifact-icon {
+  width: 34px; height: 34px;
+  background: #f5f5f5; border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px; flex-shrink: 0;
+}
+.artifact-info { flex: 1; min-width: 0; }
+.artifact-title { font-size: 12px; font-weight: 600; color: #222; }
+.artifact-sub { font-size: 11px; color: #999; margin-top: 1px; }
+.artifact-arrow { color: #e91e8c; font-size: 13px; flex-shrink: 0; }
+
+.chat-input-wrap {
+  padding: 10px 12px;
+  background: #fff; border-top: 1px solid #f0f0f0;
+  flex-shrink: 0;
+}
+.chat-input {
+  width: 100%; padding: 8px 11px;
+  background: #f5f5f5; border: 1px solid #ebebeb;
+  border-radius: 8px; font-size: 12px; color: #333;
+  outline: none; resize: none; font-family: inherit;
+  transition: border-color 0.15s;
+}
+.chat-input:focus { border-color: #e91e8c; background: #fff; }
+.chat-input-meta {
+  display: flex; justify-content: space-between;
+  margin-top: 5px; font-size: 10px; color: #ccc;
+}
+
+/* ══════════════════════════════════
+   MAIN CONTENT AREA
+══════════════════════════════════ */
+.main {
+  flex: 1; min-width: 0;
+  display: flex; flex-direction: column;
+  background: #f5f5f5; overflow: hidden;
+}
+
+/* Tab bar */
+.tabs-bar {
+  background: #fff; border-bottom: 1px solid #ebebeb;
+  display: flex; align-items: stretch;
+  padding: 0 16px 0 12px;
+  flex-shrink: 0; gap: 0;
+}
+
+.tab {
+  padding: 0 16px; height: 42px;
+  display: flex; align-items: center; gap: 7px;
+  font-size: 12px; font-weight: 500; color: #999;
+  cursor: pointer; border-bottom: 2px solid transparent;
+  transition: all 0.15s; white-space: nowrap;
+  position: relative;
+}
+.tab:hover { color: #444; }
+.tab.active { color: #e91e8c; border-bottom-color: #e91e8c; }
+.tab-emoji { font-size: 13px; }
+
+.tab-close-x {
+  width: 15px; height: 15px;
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-size: 10px; color: #bbb; cursor: pointer;
+  transition: all 0.12s;
+}
+.tab-close-x:hover { background: #f0f0f0; color: #444; }
+
+.tabs-right { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+
+.inspector-toggle {
+  display: flex; align-items: center; gap: 5px;
+  padding: 5px 10px; border-radius: 6px;
+  font-size: 11.5px; font-weight: 500; color: #888;
+  cursor: pointer; background: none; border: none;
+  transition: all 0.15s;
+}
+.inspector-toggle:hover { background: #f5f5f5; color: #333; }
+.inspector-toggle.active { background: #fff0f7; color: #e91e8c; }
+
+/* Expand chat button — shown in tab bar when chat is collapsed */
+.expand-chat-btn {
+  display: none;
+  align-items: center; gap: 5px;
+  padding: 5px 11px; border-radius: 6px;
+  font-size: 11.5px; font-weight: 600;
+  color: #fff; background: #e91e8c; border: none;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.expand-chat-btn:hover { background: #c2185b; }
+.expand-chat-btn.visible { display: flex; }
+
+/* ── Expand conversations button (lives in chat-head, Jira pattern) ── */
+#expandConvBtn {
+  display: none;
+  align-items: center; justify-content: center;
+  width: 26px; height: 26px;
+  background: none; border: none;
+  cursor: pointer; color: #bbb; border-radius: 5px;
+  flex-shrink: 0;
+  transition: all 0.12s;
+  margin-right: 4px;
+  title: "Show conversations";
+  position: relative;
+  z-index: 20;
+}
+#expandConvBtn:hover { background: #f4f4f4; color: #e91e8c; }
+#expandConvBtn.visible { display: flex; }
+
+/* Tab contents */
+.tab-body { flex: 1; overflow: hidden; display: flex; }
+.tab-content { flex: 1; overflow-y: auto; display: none; }
+.tab-content.active { display: block; }
+
+/* ── CRM content ── */
+.crm-page { padding: 24px 28px; }
+
+.crm-topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 20px;
+}
+.crm-title { font-size: 17px; font-weight: 700; color: #1a1a1a; }
+.btn-pink {
+  padding: 8px 16px; background: #e91e8c; color: #fff;
+  border: none; border-radius: 7px; font-size: 12px; font-weight: 600;
+  cursor: pointer; transition: background 0.15s;
+}
+.btn-pink:hover { background: #c2185b; }
+
+.crm-filter-tabs {
+  display: flex; gap: 0; margin-bottom: 16px;
+  border-bottom: 1px solid #ebebeb;
+}
+.crm-ftab {
+  padding: 7px 14px; font-size: 12px; color: #999;
+  cursor: pointer; border-bottom: 2px solid transparent;
+  transition: all 0.15s;
+}
+.crm-ftab:hover { color: #444; }
+.crm-ftab.active { color: #e91e8c; border-bottom-color: #e91e8c; font-weight: 600; }
+
+.crm-table {
+  background: #fff; border-radius: 9px;
+  border: 1px solid #ebebeb; overflow: hidden;
+}
+.crm-th {
+  display: grid; grid-template-columns: 2.5fr 1fr 1.2fr 0.8fr;
+  padding: 9px 16px; background: #fafafa;
+  border-bottom: 1px solid #ebebeb;
+  font-size: 10.5px; font-weight: 700; color: #aaa;
+  text-transform: uppercase; letter-spacing: 0.5px;
+}
+.crm-row {
+  display: grid; grid-template-columns: 2.5fr 1fr 1.2fr 0.8fr;
+  padding: 12px 16px; border-bottom: 1px solid #f4f4f4;
+  font-size: 12.5px; color: #444; cursor: pointer;
+  align-items: center; transition: background 0.1s;
+}
+.crm-row:hover { background: #fafafa; }
+.crm-row:last-child { border-bottom: none; }
+.crm-row.highlighted { background: #fff8fc; }
+
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 8px; border-radius: 100px;
+  font-size: 11px; font-weight: 500;
+}
+.badge.active { background: #e6f9f0; color: #0a7a45; }
+.badge.dev { background: #fff8e1; color: #e65100; }
+.badge.draft { background: #f0f0f0; color: #888; }
+
+/* ── Canvas content ── */
+.canvas-page { padding: 28px 32px; background: #fff; min-height: 100%; }
+
+.canvas-top {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 22px; padding-bottom: 16px;
+  border-bottom: 1px solid #f0f0f0;
+}
+.canvas-title { font-size: 17px; font-weight: 700; color: #1a1a1a; }
+.canvas-btns { display: flex; gap: 8px; }
+.btn-ghost {
+  padding: 6px 12px; background: #f7f7f7;
+  border: 1px solid #e8e8e8; color: #555;
+  border-radius: 6px; font-size: 12px; cursor: pointer;
+}
+.btn-ghost:hover { background: #efefef; }
+
+.kpi-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 12px; margin-bottom: 22px;
+}
+.kpi-card {
+  background: #fafafa; border: 1px solid #ebebeb;
+  border-radius: 9px; padding: 14px 16px;
+}
+.kpi-label { font-size: 11px; color: #aaa; margin-bottom: 5px; font-weight: 500; }
+.kpi-val { font-size: 22px; font-weight: 700; color: #1a1a1a; margin-bottom: 3px; }
+.kpi-delta { font-size: 11px; }
+.kpi-delta.up { color: #0a7a45; }
+.kpi-delta.down { color: #c0392b; }
+.kpi-delta.flat { color: #888; }
+
+.data-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.data-table th {
+  text-align: left; padding: 8px 14px;
+  background: #fafafa; font-size: 11px; font-weight: 700;
+  color: #bbb; text-transform: uppercase; letter-spacing: 0.5px;
+  border-bottom: 1px solid #ebebeb;
+}
+.data-table td { padding: 10px 14px; border-bottom: 1px solid #f4f4f4; color: #444; }
+.data-table tr:hover td { background: #fafafa; }
+.data-table tr:last-child td { border-bottom: none; }
+.highlight-cell { color: #e91e8c; font-weight: 700; }
+
+/* Chart bars */
+.chart-wrap {
+  background: #fafafa; border: 1px solid #ebebeb;
+  border-radius: 9px; padding: 20px;
+  margin-bottom: 20px;
+}
+.chart-title-row {
+  display: flex; justify-content: space-between;
+  align-items: center; margin-bottom: 16px;
+}
+.chart-sub { font-size: 11.5px; color: #888; }
+.chart-legend { display: flex; gap: 14px; font-size: 11px; color: #888; }
+.legend-dot {
+  width: 10px; height: 10px; border-radius: 2px;
+  display: inline-block; margin-right: 4px; vertical-align: middle;
+}
+
+.bars-area {
+  height: 160px; display: flex;
+  align-items: flex-end; gap: 10px;
+}
+.bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.bar-pair { display: flex; gap: 3px; align-items: flex-end; width: 100%; }
+.bar {
+  flex: 1; border-radius: 3px 3px 0 0;
+  transition: opacity 0.15s;
+}
+.bar:hover { opacity: 0.85; }
+.bar.sports { background: #e91e8c; opacity: 0.75; }
+.bar.casino { background: #3b82f6; opacity: 0.8; }
+.bar.sports.warn { background: #ef4444; opacity: 1; }
+.bar-lbl { font-size: 10px; color: #bbb; text-align: center; }
+.bar-lbl.warn { color: #e91e8c; font-weight: 700; }
+
+/* ══════════════════════════════════
+   INSPECTOR OVERLAY DRAWER
+══════════════════════════════════ */
+.inspector-overlay {
+  position: fixed; inset: 0;
+  z-index: 50; pointer-events: none;
+}
+.inspector-overlay.open { pointer-events: all; }
+
+.inspector-backdrop {
+  position: absolute; inset: 0;
+  background: rgba(0,0,0,0); transition: background 0.25s;
+}
+.inspector-overlay.open .inspector-backdrop { background: rgba(0,0,0,0.25); }
+
+.inspector-drawer {
+  position: absolute; top: 0; right: 0; bottom: 0;
+  width: 560px; background: #fff;
+  display: flex; flex-direction: column;
+  transform: translateX(100%);
+  transition: transform 0.28s cubic-bezier(.4,0,.2,1);
+  box-shadow: -4px 0 24px rgba(0,0,0,0.12);
+}
+.inspector-overlay.open .inspector-drawer { transform: translateX(0); }
+
+.inspector-head {
+  display: flex; align-items: center; gap: 10px;
+  padding: 13px 20px 12px;
+  border-bottom: 1px solid #f0f0f0; flex-shrink: 0;
+}
+.inspector-act-name { font-size: 14px; font-weight: 700; color: #1a1a1a; flex: 1; }
+.inspector-badge {
+  padding: 3px 8px; border-radius: 4px;
+  font-size: 11px; font-weight: 700;
+  background: #fff3cd; color: #b45309;
+}
+
+.btn-save {
+  padding: 7px 16px; background: #e91e8c; color: #fff;
+  border: none; border-radius: 7px; font-size: 12px; font-weight: 600;
+  cursor: pointer; transition: background 0.15s;
+}
+.btn-save:hover { background: #c2185b; }
+
+.inspector-body {
+  flex: 1; overflow-y: auto; padding: 0;
+}
+
+.inspector-section {
+  padding: 20px 24px;
+  border-bottom: 1px solid #f5f5f5;
+}
+.inspector-section:last-child { border-bottom: none; }
+
+.inspector-section-title {
+  font-size: 13px; font-weight: 700; color: #1a1a1a;
+  margin-bottom: 4px;
+}
+.inspector-section-desc { font-size: 12px; color: #aaa; margin-bottom: 14px; }
+
+.field-label {
+  font-size: 11px; font-weight: 600; color: #aaa;
+  text-transform: uppercase; letter-spacing: 0.4px;
+  margin-bottom: 5px; display: block;
+}
+.field-input {
+  width: 100%; padding: 8px 12px;
+  border: 1px solid #ebebeb; border-radius: 7px;
+  font-size: 13px; color: #1a1a1a; background: #fafafa;
+  outline: none; font-family: inherit;
+  transition: border-color 0.15s;
+}
+.field-input:focus { border-color: #e91e8c; background: #fff; }
+
+.type-switcher {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 0; background: #f5f5f5; border-radius: 8px;
+  padding: 3px; margin-bottom: 16px;
+}
+.type-opt {
+  padding: 8px 12px; border-radius: 6px;
+  font-size: 12px; font-weight: 500; color: #888;
+  cursor: pointer; text-align: center; transition: all 0.15s;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.type-opt.active { background: #fff; color: #1a1a1a; box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+.type-opt-icon { font-size: 12px; }
+
+.time-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.time-field {
+  padding: 8px 12px; border: 1px solid #ebebeb;
+  border-radius: 7px; font-size: 12px; color: #555; background: #fafafa;
+  display: flex; align-items: center; gap: 7px;
+}
+.time-field-label { font-size: 10px; color: #bbb; display: block; margin-bottom: 3px; }
+.time-field-icon { color: #bbb; font-size: 13px; }
+
+.segment-input-wrap {
+  display: flex; align-items: center;
+  border: 1px solid #ebebeb; border-radius: 7px;
+  background: #fafafa; padding: 8px 12px;
+  gap: 8px;
+}
+.segment-text { flex: 1; font-size: 12px; color: #555; }
+.segment-count {
+  font-size: 11px; color: #888;
+  display: flex; align-items: center; gap: 5px;
+}
+.segment-dot { width: 6px; height: 6px; background: #3b82f6; border-radius: 50%; }
+
+.actions-placeholder {
+  border: 1.5px dashed #e0e0e0; border-radius: 7px;
+  padding: 12px 16px; text-align: center;
+  font-size: 12px; color: #bbb; margin-bottom: 14px;
+}
+
+.actions-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+}
+.action-chip {
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  padding: 10px 8px; border: 1px solid #ebebeb;
+  border-radius: 8px; cursor: pointer;
+  font-size: 11px; color: #555; text-align: center;
+  transition: all 0.15s;
+}
+.action-chip:hover { border-color: #e91e8c; background: #fff9fc; color: #e91e8c; }
+.action-chip-icon {
+  width: 30px; height: 30px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+}
+
+.optional-header {
+  display: flex; align-items: center; justify-content: space-between;
+  cursor: pointer;
+}
+.optional-header .chevron { font-size: 12px; color: #bbb; transition: transform 0.2s; }
+.optional-header.open .chevron { transform: rotate(180deg); }
+
+.tags-input {
+  width: 100%; padding: 8px 12px;
+  border: 1px solid #ebebeb; border-radius: 7px;
+  font-size: 12px; color: #888; background: #fafafa; outline: none;
+  font-family: inherit; margin-bottom: 10px;
+}
+
+.notes-textarea {
+  width: 100%; padding: 8px 12px;
+  border: 1px solid #ebebeb; border-radius: 7px;
+  font-size: 12px; color: #555; background: #fafafa;
+  outline: none; font-family: inherit; resize: vertical; min-height: 70px;
+}
+
+/* Scrollbars */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #ddd; border-radius: 4px; }
+
+/* Prototype label */
+.proto-badge {
+  position: fixed; bottom: 10px; right: 12px;
+  background: rgba(0,0,0,0.6); color: #888;
+  font-size: 10px; padding: 4px 9px; border-radius: 4px;
+  pointer-events: none; z-index: 999; backdrop-filter: blur(4px);
+}
+
+/* ── Tooltip ── */
+[data-tip] { position: relative; }
+[data-tip]:hover::after {
+  content: attr(data-tip);
+  position: absolute; left: calc(100% + 8px); top: 50%; transform: translateY(-50%);
+  background: #222; color: #fff; font-size: 11px;
+  padding: 4px 8px; border-radius: 4px; white-space: nowrap;
+  pointer-events: none; z-index: 100;
+}
+
+</style>
+</head>
+<body>
+
+<!-- ══ LEFT NAV ══ -->
+<nav class="nav">
+  <div class="nav-logo"></div>
+
+  <div class="nav-icon" data-tip="Search">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+  </div>
+  <div class="nav-icon active" data-tip="CRM">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+  </div>
+  <div class="nav-icon" data-tip="Analytics">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+  </div>
+  <div class="nav-icon" data-tip="Insights">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+  </div>
+  <div class="nav-icon" data-tip="Rewards">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+  </div>
+  <div class="nav-icon ai" id="aiNavIcon" data-tip="Fast Track AI" onclick="toggleConversations()">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+  </div>
+
+  <div class="nav-spacer"></div>
+
+  <div class="nav-icon" data-tip="Playbook">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+  </div>
+  <div class="nav-icon" data-tip="Plugins">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/><line x1="16" y1="8" x2="2" y2="22"/></svg>
+  </div>
+  <div class="nav-icon" data-tip="Settings">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+  </div>
+  <div class="nav-time">15:34<br><span class="nav-utc">UTC</span></div>
+</nav>
+
+<!-- ══ CONVERSATIONS PANEL ══ -->
+<div class="conversations" id="convPanel">
+  <div class="conv-head">
+    <div class="conv-head-label">
+      <div class="conv-head-logo"></div>
+      Fast Track AI
+    </div>
+    <button class="icon-btn" onclick="toggleConversations()" title="Collapse">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></svg>
+    </button>
+  </div>
+
+  <button class="conv-new">
+    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    New chat
+  </button>
+  <input type="text" class="conv-search" placeholder="🔍  Find a conversation" />
+
+  <div class="conv-section">Pinned</div>
+  <div class="conv-item active" onclick="selectConv(this)"><span class="conv-pin">📌</span> Generate performance report</div>
+  <div class="conv-item" onclick="selectConv(this)"><span class="conv-pin">📌</span> Weekly KPIs with segments</div>
+
+  <div class="conv-section" style="margin-top:6px">Recent</div>
+  <div class="conv-item" onclick="selectConv(this)">List activities last 7 days</div>
+  <div class="conv-item" onclick="selectConv(this)">Give me any report you'd like</div>
+  <div class="conv-item" onclick="selectConv(this)">List active CRM activities</div>
+  <div class="conv-item" onclick="selectConv(this)">Weekly performance w/ KPIs</div>
+  <div class="conv-item" onclick="selectConv(this)">Platform performance overview</div>
+  <div class="conv-item" onclick="selectConv(this)">Untitled Conversation</div>
+  <div class="conv-item" onclick="selectConv(this)">Sports GGR deep dive Jun</div>
+  <div class="conv-item" onclick="selectConv(this)">Payday campaign targets</div>
+</div>
+
+<!-- ══ AI CHAT PANEL ══ -->
+<div class="chat-panel" id="chatPanel">
+  <div class="chat-head">
+    <button id="expandConvBtn" onclick="toggleConversations()" title="Show conversations (Ctrl+[)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 7l5 5-5 5M6 7l5 5-5 5"/></svg>
+    </button>
+    <div class="chat-head-logo"></div>
+    <span class="chat-head-title">Fast Track AI</span>
+    <div class="chat-head-actions">
+      <button class="icon-btn" title="New chat">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="chat-msgs">
+    <div class="msg-user">Generate a weekly performance report with KPIs</div>
+
+    <div class="msg-ai">
+      <p>Here's your <strong>Weekly Performance Report</strong> for the last 7 days — key KPIs across all segments.</p>
+      <ul>
+        <li>📈 Active players: <strong>47,230</strong> (↑4.2% vs prev week)</li>
+        <li>💰 Net deposits: <strong>€9.1M</strong> (↑1.8%)</li>
+        <li>🎰 Sports GGR: <strong>€1.2M</strong> (↓8.3% — high volatility)</li>
+        <li>🔄 Retention rate: <strong>68.4%</strong> (stable)</li>
+      </ul>
+      <p>Two artifacts generated. Click to open as canvas tabs ↓</p>
+
+      <div class="artifact-card" id="art1" onclick="openArtifact(1)">
+        <div class="artifact-icon">📊</div>
+        <div class="artifact-info">
+          <div class="artifact-title">Weekly KPI Report</div>
+          <div class="artifact-sub">Table · 6 segments · 6 metrics</div>
+        </div>
+        <span class="artifact-arrow">→</span>
+      </div>
+
+      <div class="artifact-card" id="art2" onclick="openArtifact(2)">
+        <div class="artifact-icon">📉</div>
+        <div class="artifact-info">
+          <div class="artifact-title">GGR Trend — Sports vs Casino</div>
+          <div class="artifact-sub">Chart + table · Mar–Aug 2026</div>
+        </div>
+        <span class="artifact-arrow">→</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="chat-input-wrap">
+    <textarea class="chat-input" rows="2" placeholder="Ask Fast Track AI…"></textarea>
+    <div class="chat-input-meta">
+      <span>Sonnet 4.6</span>
+      <span>↵ Send</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MAIN CONTENT AREA ══ -->
+<div class="main">
+  <!-- Tab bar -->
+  <div class="tabs-bar">
+    <div class="tab active" id="tab-crm" onclick="switchTab('crm')">
+      <span class="tab-emoji">⚙️</span> Lifecycle Automation
+    </div>
+    <div class="tab" id="tab-c1" onclick="switchTab('c1')" style="display:none">
+      <span class="tab-emoji">📊</span> Weekly KPI Report
+      <span class="tab-close-x" onclick="closeTab(event,'c1')">✕</span>
+    </div>
+    <div class="tab" id="tab-c2" onclick="switchTab('c2')" style="display:none">
+      <span class="tab-emoji">📉</span> GGR Trend
+      <span class="tab-close-x" onclick="closeTab(event,'c2')">✕</span>
+    </div>
+
+    <div class="tabs-right">
+      <button class="expand-chat-btn" id="expandChatBtn" onclick="toggleChat()" title="Show AI chat (Ctrl+\)">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        Show AI
+      </button>
+      <button class="inspector-toggle" id="fullscreenToggle" title="Fullscreen" style="padding:5px 8px;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+      </button>
+      <button class="inspector-toggle" id="inspectorToggle" onclick="toggleInspector()" title="Inspector">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Tab content -->
+  <div class="tab-body">
+    <!-- CRM Page -->
+    <div class="tab-content active" id="content-crm">
+      <div class="crm-page">
+        <div class="crm-topbar">
+          <div class="crm-title">Lifecycle Automation</div>
+          <button class="btn-pink">+ New Lifecycle</button>
+        </div>
+        <div class="crm-filter-tabs">
+          <div class="crm-ftab active">All</div>
+          <div class="crm-ftab">Onboarding</div>
+          <div class="crm-ftab">Retention</div>
+          <div class="crm-ftab">Churn Prevention</div>
+        </div>
+        <div class="crm-table">
+          <div class="crm-th">
+            <div>Name</div><div>Status</div><div>Trigger</div><div>Players</div>
+          </div>
+          <div class="crm-row" onclick="openInspector('Cohorts test 3','ACT-12','Completed')">
+            <div>Cohorts test 3</div>
+            <div><span class="badge active">● Completed</span></div>
+            <div>Registration</div><div>12,430</div>
+          </div>
+          <div class="crm-row" onclick="openInspector('Player Onboarding Flow','ACT-19','In Dev')">
+            <div>Player Onboarding Flow</div>
+            <div><span class="badge dev">● In Dev</span></div>
+            <div>Registration</div><div>—</div>
+          </div>
+          <div class="crm-row" onclick="openInspector('Payday Booster – PT High Value','ACT-21','In Dev')">
+            <div>Payday Booster – PT High Value</div>
+            <div><span class="badge dev">● In Dev</span></div>
+            <div>Specific Date &amp; Time</div><div>—</div>
+          </div>
+          <div class="crm-row" onclick="openInspector('NRC to NDC Campaign','ACT-23','In Dev')">
+            <div>NRC to NDC Campaign</div>
+            <div><span class="badge dev">● In Dev</span></div>
+            <div>First Deposit</div><div>—</div>
+          </div>
+          <div class="crm-row" onclick="openInspector('Re-engagement 30d','ACT-8','Active')">
+            <div>Re-engagement 30d</div>
+            <div><span class="badge active">● Active</span></div>
+            <div>Inactivity</div><div>8,221</div>
+          </div>
+          <div class="crm-row" onclick="openInspector('Test LC','ACT-5','Draft')">
+            <div>Test LC</div>
+            <div><span class="badge draft">● Draft</span></div>
+            <div>—</div><div>—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Canvas 1: KPI Table -->
+    <div class="tab-content" id="content-c1">
+      <div class="canvas-page">
+        <div class="canvas-top">
+          <div class="canvas-title">Weekly KPI Report</div>
+          <div class="canvas-btns">
+            <button class="btn-ghost">Copy</button>
+            <button class="btn-ghost">Export CSV</button>
+          </div>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Active Players</div>
+            <div class="kpi-val">47,230</div>
+            <div class="kpi-delta up">↑ 4.2% vs prev week</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Net Deposits</div>
+            <div class="kpi-val">€9.1M</div>
+            <div class="kpi-delta up">↑ 1.8%</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Sports GGR</div>
+            <div class="kpi-val">€1.2M</div>
+            <div class="kpi-delta down">↓ 8.3% — volatile</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Retention Rate</div>
+            <div class="kpi-val">68.4%</div>
+            <div class="kpi-delta flat">→ Stable</div>
+          </div>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr><th>Segment</th><th>Players</th><th>Deposits</th><th>GGR</th><th>Avg. Bet</th><th>Retention</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>VIP</td><td>1,240</td><td>€2.1M</td><td>€410K</td><td>€320</td><td>91%</td></tr>
+            <tr><td>High Value</td><td>4,830</td><td>€3.4M</td><td>€380K</td><td>€82</td><td>78%</td></tr>
+            <tr><td>Regular</td><td>18,210</td><td>€2.8M</td><td>€290K</td><td>€24</td><td>65%</td></tr>
+            <tr><td>Casual</td><td>14,500</td><td>€540K</td><td>€88K</td><td>€6</td><td>42%</td></tr>
+            <tr><td>New (7d)</td><td>6,230</td><td>€180K</td><td>€22K</td><td>€4</td><td>31%</td></tr>
+            <tr><td>Reactivated</td><td>2,220</td><td>€80K</td><td>€12K</td><td>€9</td><td>38%</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Canvas 2: GGR Chart -->
+    <div class="tab-content" id="content-c2">
+      <div class="canvas-page">
+        <div class="canvas-top">
+          <div class="canvas-title">GGR Trend — Sports vs Casino</div>
+          <div class="canvas-btns">
+            <button class="btn-ghost">Copy</button>
+            <button class="btn-ghost">Export</button>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <div class="chart-title-row">
+            <span class="chart-sub">Monthly GGR by vertical, March–August 2026</span>
+            <div class="chart-legend">
+              <span><span class="legend-dot" style="background:#e91e8c;opacity:.75"></span>Sports GGR</span>
+              <span><span class="legend-dot" style="background:#3b82f6;opacity:.8"></span>Casino GGR</span>
+              <span style="color:#ccc">* Aug partial</span>
+            </div>
+          </div>
+          <div class="bars-area">
+            <div class="bar-col">
+              <div class="bar-pair">
+                <div class="bar sports" style="height:96px"></div>
+                <div class="bar casino" style="height:128px"></div>
+              </div>
+              <div class="bar-lbl">Mar</div>
+            </div>
+            <div class="bar-col">
+              <div class="bar-pair">
+                <div class="bar sports" style="height:88px"></div>
+                <div class="bar casino" style="height:120px"></div>
+              </div>
+              <div class="bar-lbl">Apr</div>
+            </div>
+            <div class="bar-col">
+              <div class="bar-pair">
+                <div class="bar sports" style="height:112px"></div>
+                <div class="bar casino" style="height:131px"></div>
+              </div>
+              <div class="bar-lbl">May</div>
+            </div>
+            <div class="bar-col">
+              <div class="bar-pair">
+                <div class="bar sports warn" style="height:4px"></div>
+                <div class="bar casino" style="height:125px"></div>
+              </div>
+              <div class="bar-lbl warn">Jun ⚠</div>
+            </div>
+            <div class="bar-col">
+              <div class="bar-pair">
+                <div class="bar sports" style="height:104px"></div>
+                <div class="bar casino" style="height:115px"></div>
+              </div>
+              <div class="bar-lbl">Jul</div>
+            </div>
+            <div class="bar-col">
+              <div class="bar-pair">
+                <div class="bar sports" style="height:93px;opacity:.35"></div>
+                <div class="bar casino" style="height:104px;opacity:.35"></div>
+              </div>
+              <div class="bar-lbl" style="color:#ccc">Aug*</div>
+            </div>
+          </div>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr><th>Month</th><th>Sports GGR</th><th>Casino GGR</th><th>Total</th><th>Δ MoM</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>March</td><td>€1.80M</td><td>€2.40M</td><td>€4.20M</td><td>—</td></tr>
+            <tr><td>April</td><td>€1.65M</td><td>€2.25M</td><td>€3.90M</td><td style="color:#c0392b">↓ 7.1%</td></tr>
+            <tr><td>May</td><td>€2.10M</td><td>€2.46M</td><td>€4.56M</td><td style="color:#0a7a45">↑ 16.9%</td></tr>
+            <tr><td>June</td><td class="highlight-cell">€0.00M ⚠</td><td>€2.34M</td><td>€2.34M</td><td style="color:#c0392b">↓ 48.7%</td></tr>
+            <tr><td>July</td><td>€1.95M</td><td>€2.16M</td><td>€4.11M</td><td style="color:#0a7a45">↑ 75.6%</td></tr>
+            <tr><td>August*</td><td>€1.74M</td><td>€1.95M</td><td>€3.69M</td><td style="color:#ccc">partial</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ INSPECTOR OVERLAY DRAWER ══ -->
+<div class="inspector-overlay" id="inspectorOverlay">
+  <div class="inspector-backdrop" onclick="closeInspector()"></div>
+  <div class="inspector-drawer" id="inspectorDrawer">
+
+    <div class="inspector-head">
+      <button class="icon-btn" onclick="closeInspector()" style="margin-right:4px">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <span class="inspector-act-name" id="inspectorName">Activity</span>
+      <span class="inspector-badge" id="inspectorBadge">ACT-21</span>
+      <!-- undo / lock icons -->
+      <button class="icon-btn" title="Undo">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+      </button>
+      <button class="icon-btn" title="Lock">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      </button>
+      <button class="btn-save">Save</button>
+    </div>
+
+    <div class="inspector-body">
+
+      <!-- Activity Name -->
+      <div class="inspector-section">
+        <div class="inspector-section-title">Activity Name</div>
+        <div style="margin-top:10px">
+          <span class="field-label">Name</span>
+          <input class="field-input" type="text" id="inspectorFieldName" value="Payday Booster – PT High Value Players" />
+        </div>
+      </div>
+
+      <!-- Type of Activity -->
+      <div class="inspector-section">
+        <div class="inspector-section-title">Type of Activity</div>
+        <div class="inspector-section-desc">Select whether this Activity will trigger on a Specific Date and Time or will stay active and run continuously.</div>
+        <div class="type-switcher">
+          <div class="type-opt active" onclick="selectType(this)">
+            <span class="type-opt-icon">📅</span> Specific Date And Time
+          </div>
+          <div class="type-opt" onclick="selectType(this)">
+            <span class="type-opt-icon">🔄</span> Recurring / Automated
+          </div>
+        </div>
+        <div class="time-row">
+          <div>
+            <span class="time-field-label">Triggering on</span>
+            <div class="time-field">
+              <span class="time-field-icon">📅</span>
+              <span style="font-size:12px;color:#555">Nov 28, 2025 at 09:00</span>
+              <span style="margin-left:auto;background:#3b82f6;color:#fff;font-size:10px;padding:1px 5px;border-radius:3px;font-weight:600">UTC</span>
+            </div>
+          </div>
+          <div>
+            <span class="time-field-label">Select a feature</span>
+            <div class="time-field" style="color:#bbb">
+              <span style="font-size:12px">Manually select time</span>
+              <span style="margin-left:auto;color:#ddd">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Segment -->
+      <div class="inspector-section">
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">
+          <div class="inspector-section-title" style="margin-bottom:0">Segment</div>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#bbb" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </div>
+        <div class="inspector-section-desc">Every time this Activity fires this segment will be affected.</div>
+        <div class="segment-input-wrap">
+          <span class="segment-text">PT / Active / High Value</span>
+          <div class="segment-count">
+            <span class="segment-dot"></span>
+            <span id="inspectorSegCount">0 Players in segment</span>
+          </div>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#bbb" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </div>
+      </div>
+
+      <!-- Add Actions -->
+      <div class="inspector-section">
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">
+          <div class="inspector-section-title" style="margin-bottom:0">Add Actions</div>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#bbb" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </div>
+        <div class="inspector-section-desc">Add Actions, such as communications and bonuses, for your campaign.</div>
+        <div class="actions-placeholder">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px;vertical-align:middle;color:#bbb"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Create a 1:1 Experience &nbsp;&nbsp;·&nbsp;&nbsp;
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px;vertical-align:middle;color:#bbb"><polyline points="8 17 12 21 16 17"/><line x1="12" y1="3" x2="12" y2="21"/></svg>
+          Import Actions from another Activity
+        </div>
+        <div style="font-size:11px;color:#bbb;margin-bottom:10px;text-align:center">Or start building from scratch</div>
+        <div class="actions-grid">
+          <div class="action-chip">
+            <div class="action-chip-icon" style="background:#fce4ec">💬</div>
+            Send SMS
+          </div>
+          <div class="action-chip">
+            <div class="action-chip-icon" style="background:#e8f5e9">✉️</div>
+            Wiraya Send Lead
+          </div>
+          <div class="action-chip">
+            <div class="action-chip-icon" style="background:#e3f2fd">🏷️</div>
+            Tag Player
+          </div>
+          <div class="action-chip">
+            <div class="action-chip-icon" style="background:#f3e5f5">📧</div>
+            Send Email
+          </div>
+          <div class="action-chip">
+            <div class="action-chip-icon" style="background:#fff3e0">📥</div>
+            Rich Inbox
+          </div>
+          <div class="action-chip" style="color:#888;border-style:dashed">
+            <div class="action-chip-icon" style="background:#f5f5f5">⋯</div>
+            Show more (11)
+          </div>
+        </div>
+      </div>
+
+      <!-- Optional Settings -->
+      <div class="inspector-section">
+        <div class="optional-header" onclick="toggleOptional(this)">
+          <div class="inspector-section-title" style="margin-bottom:0">Optional Settings</div>
+          <span class="chevron">▼</span>
+        </div>
+        <div class="optional-body" style="display:none;margin-top:14px">
+          <span class="field-label">Conversion period</span>
+          <input class="field-input" type="text" placeholder="Select the conversion period from when the Activity fires" style="margin-bottom:14px" />
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+            <span style="font-size:12px;color:#888">Track Conversion</span>
+            <div style="width:36px;height:20px;background:#e91e8c;border-radius:10px;position:relative;cursor:pointer">
+              <div style="width:16px;height:16px;background:#fff;border-radius:50%;position:absolute;top:2px;right:2px;box-shadow:0 1px 3px rgba(0,0,0,.3)"></div>
+            </div>
+          </div>
+          <span class="field-label">Tags</span>
+          <input class="tags-input" type="text" placeholder="Choose or create tags" />
+          <span class="field-label">Notes</span>
+          <textarea class="notes-textarea" placeholder="Add your notes here"></textarea>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="proto-badge">Fast Track AI — Layout Prototype v1</div>
+
+<script>
+// ── State ──
+let convPinned = true, chatOpen = true, inspectorOpen = false, activeTab = 'crm';
+let _hoverCloseTimer = null;
+
+// ── Conversations panel helpers ──
+function _isPanelOpen() {
+  return !document.getElementById('convPanel').classList.contains('collapsed');
+}
+
+function _openConvPanel(pin) {
+  clearTimeout(_hoverCloseTimer);
+  const panel = document.getElementById('convPanel');
+  if (pin) {
+    convPinned = true;
+    panel.classList.remove('hover-open');
+    document.getElementById('expandConvBtn').classList.remove('visible');
+  } else {
+    panel.classList.add('hover-open');
+  }
+  panel.classList.remove('collapsed');
+  document.getElementById('aiNavIcon').classList.add('active');
+}
+
+function _closeConvPanel(force) {
+  if (!force && convPinned) return;
+  clearTimeout(_hoverCloseTimer);
+  convPinned = false;
+  const panel = document.getElementById('convPanel');
+  panel.classList.add('collapsed');
+  panel.classList.remove('hover-open');
+  document.getElementById('aiNavIcon').classList.remove('active');
+  document.getElementById('expandConvBtn').classList.add('visible');
+}
+
+// ── Conversations (click) ──
+function toggleConversations() {
+  if (convPinned) _closeConvPanel(true);
+  else _openConvPanel(true);
+}
+
+// ── Conversations hover ──
+(function attachConvHover() {
+  const btn   = document.getElementById('expandConvBtn');
+  const panel = document.getElementById('convPanel');
+  const schedule = () => { clearTimeout(_hoverCloseTimer); _hoverCloseTimer = setTimeout(() => _closeConvPanel(false), 500); };
+  const cancel   = () => clearTimeout(_hoverCloseTimer);
+  btn.addEventListener('mouseenter', () => { cancel(); _hoverCloseTimer = setTimeout(() => _openConvPanel(false), 100); });
+  btn.addEventListener('mouseleave', schedule);
+  panel.addEventListener('mouseenter', cancel);
+  panel.addEventListener('mouseleave', schedule);
+})();
+
+function selectConv(el) {
+  document.querySelectorAll('.conv-item').forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ── Chat ──
+function toggleChat() {
+  chatOpen = !chatOpen;
+  document.getElementById('chatPanel').classList.toggle('collapsed', !chatOpen);
+  // Show/hide the "Show AI" button in the tab bar
+  document.getElementById('expandChatBtn').classList.toggle('visible', !chatOpen);
+}
+
+// ── Artifacts ──
+function openArtifact(n) {
+  const tid = 'c' + n;
+  const tab = document.getElementById('tab-' + tid);
+  tab.style.display = 'flex';
+  document.getElementById('art' + n).classList.add('open');
+  switchTab(tid);
+}
+
+function closeTab(e, tid) {
+  e.stopPropagation();
+  document.getElementById('tab-' + tid).style.display = 'none';
+  const n = tid.replace('c','');
+  document.getElementById('art' + n).classList.remove('open');
+  if (activeTab === tid) switchTab('crm');
+}
+
+// ── Tabs ──
+function switchTab(tid) {
+  activeTab = tid;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  document.getElementById('tab-' + tid).classList.add('active');
+  document.getElementById('content-' + tid).classList.add('active');
+}
+
+// ── Inspector (drawer) ──
+function toggleInspector() {
+  if (inspectorOpen) closeInspector();
+  else {
+    inspectorOpen = true;
+    document.getElementById('inspectorOverlay').classList.add('open');
+    document.getElementById('inspectorToggle').classList.add('active');
+  }
+}
+
+function openInspector(name, badge, status) {
+  inspectorOpen = true;
+  document.getElementById('inspectorName').textContent = name;
+  document.getElementById('inspectorBadge').textContent = badge;
+  document.getElementById('inspectorFieldName').value = name;
+  const badgeEl = document.getElementById('inspectorBadge');
+  badgeEl.style.background = status === 'Completed' || status === 'Active' ? '#e6f9f0' : '#fff3cd';
+  badgeEl.style.color = status === 'Completed' || status === 'Active' ? '#0a7a45' : '#b45309';
+  document.getElementById('inspectorOverlay').classList.add('open');
+  document.getElementById('inspectorToggle').classList.add('active');
+}
+
+function closeInspector() {
+  inspectorOpen = false;
+  document.getElementById('inspectorOverlay').classList.remove('open');
+  document.getElementById('inspectorToggle').classList.remove('active');
+}
+
+// ── Type switcher ──
+function selectType(el) {
+  el.closest('.type-switcher').querySelectorAll('.type-opt').forEach(o => o.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ── Optional settings ──
+function toggleOptional(header) {
+  header.classList.toggle('open');
+  const body = header.nextElementSibling;
+  body.style.display = header.classList.contains('open') ? 'block' : 'none';
+}
+
+// ── Keyboard shortcuts ──
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === '[') { e.preventDefault(); toggleConversations(); }
+  if ((e.ctrlKey || e.metaKey) && e.key === '\\') { e.preventDefault(); toggleChat(); }
+});
+</script>
+</body>
+</html>
